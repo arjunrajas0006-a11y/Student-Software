@@ -72,7 +72,10 @@ function Editor({ test, chosen, options }) {
       if (!test && id) navigate(`/tests/${id}`, { replace: true, state: { error: getErrorMessage(failure) } });
     }
   };
-  const input = (name, label, type, extra = {}) => <div className="field"><label htmlFor={name}>{label}</label><input id={name} type={type} required value={values[name]} onChange={(event) => set(name, event.target.value)} {...extra} /></div>;
+  const passHelp = picked.length > 0 && (Number(values.pass_mark) > total
+    ? <small className="field-warning" role="status">Too high. This test has only {plural(total, 'mark')}. Enter {formatNumber(total)} or less, or add more questions.</small>
+    : <small>Out of {plural(total, 'mark')}.</small>);
+  const input = (name, label, type, extra = {}, help = null) => <div className="field"><label htmlFor={name}>{label}</label><input id={name} type={type} required value={values[name]} onChange={(event) => set(name, event.target.value)} {...extra} />{help}</div>;
 
   return <form className="page-stack" onSubmit={save}>
     <PageHeader eyebrow="Tests" title={test ? test.name : 'Create test'} description={closed ? 'This test is closed. Only its name and the correct answers setting can change.' : 'Fill the details, then pick questions.'}>
@@ -87,7 +90,7 @@ function Editor({ test, chosen, options }) {
       <div className="field"><label htmlFor="subject_id">Subject</label><LinkedSelect id="subject_id" required field={SUBJECT} options={options} values={values} onChange={setLinked} blank={values.class_id ? 'Choose…' : 'Choose the class first'} /></div>
       {input('start_at', 'Start date', 'datetime-local')}{input('end_at', 'End date', 'datetime-local')}
       {input('duration_minutes', 'Duration (minutes)', 'number', { min: 1, max: 300 })}
-      {input('pass_mark', 'Pass mark', 'number', { min: 0, step: 0.01 })}{input('max_attempts', 'Attempts allowed', 'number', { min: 1, max: 20 })}
+      {input('pass_mark', 'Pass mark', 'number', { min: 0, step: 0.01 }, passHelp)}{input('max_attempts', 'Attempts allowed', 'number', { min: 1, max: 20 })}
       <label className="checkbox-field"><input type="checkbox" checked={values.show_correct_answers} onChange={(event) => set('show_correct_answers', event.target.checked)} /> Show correct answers with the result</label>
       <div className="field field-wide"><label htmlFor="instructions">Rules shown before the test <small>(optional)</small></label><textarea id="instructions" rows={4} value={values.instructions} onChange={(event) => set('instructions', event.target.value)} /></div>
     </div></section>

@@ -41,7 +41,8 @@ def _check_ready(questions, pass_mark):
         raise ValueError("Pick at least one question before publishing")
     total = sum(question.marks for question in questions)
     if pass_mark > total:
-        raise ValueError(f"The pass mark ({pass_mark:g}) is more than the total marks ({total:g})")
+        raise ValueError(f"The pass mark is {float(pass_mark):g}, but the questions in this test add up to only {float(total):g}. "
+                         f"Edit the test: lower the pass mark to {float(total):g} or less, or add more questions")
 
 
 def build(data, existing):
