@@ -39,7 +39,7 @@ export default function UploadQuestionsPage() {
     <section className="card">
       <label className="drop-zone" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }}>
         <input className="visually-hidden" type="file" onChange={(event) => { choose(event.target.files[0]); event.target.value = ''; }} />
-        {file ? <FileSpreadsheet size={30} /> : <UploadCloud size={30} />}<strong>{file ? file.name : 'Choose an Excel file, or drop it here'}</strong><small>{file ? 'Click to choose another file' : '.xlsx, up to 10 MB'}</small>
+        {file ? <FileSpreadsheet size={30} /> : <UploadCloud size={30} />}<strong>{file ? file.name : 'Choose an Excel file, or drop it here'}</strong><small>{file ? 'Click to choose another file' : '.xlsx, up to 4 MB'}</small>
       </label>
       <div className="form-actions"><button className="button primary" disabled={!file || busy} onClick={upload}>{busy ? 'Checking the rows…' : 'Upload questions'}</button></div>
       <Alert>{error}</Alert>

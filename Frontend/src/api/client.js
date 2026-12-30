@@ -38,4 +38,4 @@ export async function uploadImage(file, folder) {
   return unwrap(await api.post('/uploads', form)).file_path;
 }
 
-export const mediaUrl = (path) => (path ? `${mediaRoot}/uploads/${path}` : '');
+export const mediaUrl = (path) => (!path || /^https:\/\//.test(path) ? path || '' : `${mediaRoot}/uploads/${path}`);

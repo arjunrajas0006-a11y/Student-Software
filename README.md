@@ -54,10 +54,18 @@ and use a temporary database, not the real one.
 - Closing a test submits everyone still answering, and it cannot be opened again.
 - Fill in the blank ignores capital letters and extra spaces. Spelling must match.
 
-## Putting it online
+## Putting it online (Vercel)
 
-`start.bat` is for a computer or school network. On the internet, use HTTPS, run Flask behind a
-production server, host the output of `npm run build`, and send `/api` and `/uploads` to Flask.
+Make two Vercel projects from the same GitHub repository.
+
+| Project | Root Directory | Environment variables |
+| --- | --- | --- |
+| Backend | `Backend` | `DATABASE_URL`, `SECRET_KEY`, `JWT_SECRET_KEY`, `FRONTEND_ORIGIN`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` |
+| Frontend | `Frontend` | `VITE_API_BASE_URL` (backend address + `/api/v1`), `VITE_SCHOOL_NAME` (optional) |
+
+- `FRONTEND_ORIGIN` is the website address. Redeploy a project after changing its variables.
+- `Backend/vercel.json` runs the API in Ohio (`cle1`), next to the Neon database. If the database moves, change it.
+- Vercel does not run migrations. Run `flask db upgrade` on your computer with `DATABASE_URL` set to Neon.
 
 ## Not in this version (marked V2)
 

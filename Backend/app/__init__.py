@@ -41,7 +41,7 @@ def create_app(config_object=Config):
     def uploaded_file(filename):
         return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
-    messages = {404: "Resource not found", 413: "The file is too large (10 MB is the limit).",
+    messages = {404: "Resource not found", 413: "The file is too large (4 MB is the limit).",
                 429: "Too many attempts. Please wait a minute and try again."}
 
     @app.errorhandler(HTTPException)

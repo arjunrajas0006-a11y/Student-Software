@@ -8,13 +8,17 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Load Backend/.env before resolving environment-backed settings.
 load_dotenv(BACKEND_DIR / ".env")
 INSTANCE_DIR = BACKEND_DIR / "instance"
-INSTANCE_DIR.mkdir(exist_ok=True)
+# Vercel sets this. Files saved there do not last.
+ON_VERCEL = bool(os.getenv("VERCEL"))
 
 
 def _database_url():
     """Accept the address exactly as Neon shows it, and use the installed driver."""
     url = (os.getenv("DATABASE_URL") or "").strip()
     if not url:
+        if ON_VERCEL:
+            raise RuntimeError("Set DATABASE_URL in the Vercel project settings.")
+        INSTANCE_DIR.mkdir(exist_ok=True)
         return f"sqlite:///{(INSTANCE_DIR / 'student_software.db').as_posix()}"
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
@@ -35,9 +39,15 @@ class Config:
     # Longer than the longest allowed test, so a session does not end in the middle of one.
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=int(os.getenv("JWT_ACCESS_TOKEN_EXPIRES_MINUTES") or "480"))
     FRONTEND_ORIGIN = (os.getenv("FRONTEND_ORIGIN") or "http://localhost:5174").strip().rstrip("/")
-    MAX_CONTENT_LENGTH = 10 * 1024 * 1024
+    # Vercel refuses requests over 4.5 MB, so the limit is the same everywhere.
+    MAX_CONTENT_LENGTH = 4 * 1024 * 1024
     # A relative path is taken from the Backend folder.
     UPLOAD_FOLDER = str(BACKEND_DIR / (os.getenv("UPLOAD_FOLDER") or "instance/uploads"))
+    # Images go to Cloudinary when all three are set, otherwise to UPLOAD_FOLDER.
+    CLOUDINARY_CLOUD_NAME = (os.getenv("CLOUDINARY_CLOUD_NAME") or "").strip()
+    CLOUDINARY_API_KEY = (os.getenv("CLOUDINARY_API_KEY") or "").strip()
+    CLOUDINARY_API_SECRET = (os.getenv("CLOUDINARY_API_SECRET") or "").strip()
+    CLOUDINARY_FOLDER = (os.getenv("CLOUDINARY_FOLDER") or "student_software").strip()
     # No default request limit: a whole school shares one internet address, so a
     # per-address limit would stop students saving answers. Login has its own limit.
     RATELIMIT_STORAGE_URI = "memory://"

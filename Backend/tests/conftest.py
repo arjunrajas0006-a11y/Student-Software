@@ -7,6 +7,7 @@ import os
 
 # TEST_DATABASE_URL must be a database or schema kept only for tests: its tables are dropped.
 os.environ.update({"DATABASE_URL": os.getenv("TEST_DATABASE_URL") or "sqlite:///:memory:", "SECRET_KEY": "test-secret-key-that-is-long-enough",
+                   "CLOUDINARY_CLOUD_NAME": "", "CLOUDINARY_API_KEY": "", "CLOUDINARY_API_SECRET": "",
                    "JWT_SECRET_KEY": "test-jwt-key-that-is-long-enough-too"})
 
 from datetime import timedelta
