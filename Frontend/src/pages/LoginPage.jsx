@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, GraduationCap, Lock, School, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, GraduationCap, Lock, School, ShieldCheck, UserRound } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { getErrorMessage } from '../api/client.js';
 import Brand from '../components/Brand.jsx';
@@ -11,17 +11,22 @@ const LAST = 'student-software-login';
 // The tabs only change the words. The account decides which portal opens.
 const PORTALS = {
   student: {
-    tab: 'Student Login', icon: GraduationCap, text: 'Sign in to take your tests and see your marks.',
+    tab: 'Student', icon: GraduationCap, text: 'Sign in to take your tests and see your marks.',
     aside: 'Your tests and results in one place', points: ['Answers are saved as you go', 'If you lose connection, log in and continue', 'Marks are shown after you submit'],
     forgot: 'Ask your teacher or school office to set a new password for you.', fresh: 'New student?', help: 'Your school will give you a username and password.',
   },
+  admin: {
+    tab: 'Admin', icon: ShieldCheck, text: 'Sign in to manage your school.',
+    aside: 'Your whole school in one place', points: ['Add classes, subjects and chapters', 'Create teacher and student logins', 'Compare results across classes'],
+    forgot: 'Ask another admin to help, or the person who set up this software.', fresh: 'New admin?', help: 'The person who set up this software will give you a login.',
+  },
   staff: {
-    tab: 'Staff Login', icon: School, text: 'For teachers and admins. Sign in to manage tests and results.',
+    tab: 'Staff', icon: School, text: 'For teachers. Sign in to manage tests and results.',
     aside: 'Create tests and see results at once', points: ['Upload questions from Excel', 'Publish a test to a class', 'Marks are ready when students submit'],
     forgot: 'Ask your school admin to set a new password for you.', fresh: 'New teacher?', help: 'Your school admin will create your login.',
   },
 };
-const lastPortal = () => { try { return localStorage.getItem(LAST) === 'staff' ? 'staff' : 'student'; } catch { return 'student'; } };
+const lastPortal = () => { try { const last = localStorage.getItem(LAST); return Object.hasOwn(PORTALS, last) ? last : 'student'; } catch { return 'student'; } };
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
@@ -53,7 +58,7 @@ export default function LoginPage() {
     <main><form className="form" onSubmit={submit}>
       <Link className="back-link" to="/"><ArrowLeft size={17} /> Back</Link>
       <div className="login-tabs" role="group" aria-label="Who is signing in">{Object.entries(PORTALS).map(([key, { tab, icon: Icon }]) => <button key={key} type="button" aria-pressed={portal === key} onClick={() => choose(key)}><Icon size={18} /> {tab}</button>)}</div>
-      <div><h1>{words.tab}</h1><p className="muted">{words.text}</p></div>
+      <div><h1>{words.tab} Login</h1><p className="muted">{words.text}</p></div>
       <Alert>{error}</Alert>
       <div className="field"><label htmlFor="username">Username</label><div className="icon-field"><UserRound size={19} /><input id="username" autoComplete="username" autoCapitalize="none" autoFocus required value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} /></div></div>
       <div className="field"><label htmlFor="password">Password</label><div className="icon-field"><Lock size={19} /><input id="password" type={show ? 'text' : 'password'} autoComplete="current-password" onKeyUp={(e) => setCapsLock(Boolean(e.getModifierState?.('CapsLock')))} required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /><button type="button" className="icon-button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff size={19} /> : <Eye size={19} />}</button></div>
