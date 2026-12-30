@@ -30,7 +30,12 @@ export function AuthProvider({ children }) {
   }, [clearSession]);
 
   const login = useCallback(async (username, password) => saveSession(unwrap(await api.post('/auth/login', { username, password }))), [saveSession]);
-  const logout = useCallback(async () => { try { await api.post('/auth/logout'); } catch { /* signed out here anyway */ } finally { clearSession(); } }, [clearSession]);
+  const logout = useCallback(() => {
+    // Sign out on this screen at once, so a slow server cannot invite more clicks.
+    const token = localStorage.getItem(TOKEN_KEY);
+    clearSession();
+    if (token) api.post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+  }, [clearSession]);
 
   const value = useMemo(() => ({ user, loading, offline, refreshMe, login, logout, saveSession }),
     [user, loading, offline, refreshMe, login, logout, saveSession]);

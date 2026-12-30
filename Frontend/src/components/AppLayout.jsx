@@ -10,7 +10,7 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => { setMenuOpen(false); window.scrollTo(0, 0); }, [pathname]);
-  const onLogout = async () => { await logout(); navigate('/login', { replace: true }); };
+  const onLogout = () => { logout(); navigate('/login', { replace: true }); };
   return <div className="app-shell">
     <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} onLogout={onLogout} />
     <div className="main-shell"><Topbar onMenu={() => setMenuOpen(true)} onLogout={onLogout} /><main className="page-content"><Outlet /></main></div>

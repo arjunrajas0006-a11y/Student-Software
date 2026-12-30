@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, request
 from flask_jwt_extended import create_access_token, get_jwt
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db, limiter
 from app.models import Student, TokenBlocklist, User, utcnow
@@ -55,7 +56,10 @@ def logout():
     TokenBlocklist.query.filter(TokenBlocklist.expires_at < utcnow()).delete()
     db.session.add(TokenBlocklist(jti=claims["jti"], user_id=current_user().id,
                                   expires_at=datetime.fromtimestamp(claims["exp"], timezone.utc)))
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:  # Log out was pressed twice; the other request already did it.
+        db.session.rollback()
     return success(message="Logged out")
 
 

@@ -2,8 +2,12 @@
 from datetime import datetime
 from io import BytesIO
 
+from flask_jwt_extended import decode_token
 from openpyxl import Workbook, load_workbook
+from sqlalchemy import event, insert
 
+from app.extensions import db
+from app.models import TokenBlocklist, utcnow
 from app.services.excel_import import COLUMNS
 
 
@@ -108,6 +112,17 @@ def test_password_and_logout(login, add_student):
     student = login("ravi", "newpassword")
     student.post("/auth/logout")
     student.get("/auth/me", 401)
+
+
+def test_two_logouts_at_the_same_time(admin):
+    """The second request passes the token check before the first one is saved."""
+    jti = decode_token(admin.headers["Authorization"].split()[1])["jti"]
+
+    def other_request_wins(session, *_):
+        session.connection().execute(insert(TokenBlocklist).values(jti=jti, user_id=1, expires_at=utcnow()))
+
+    event.listen(db.session, "before_flush", other_request_wins, once=True)
+    admin.post("/auth/logout")
 
 
 def test_t08_question_types(admin, add_question):
