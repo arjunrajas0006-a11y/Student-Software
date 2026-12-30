@@ -99,6 +99,8 @@ input.visually-hidden:focus-visible + *, label:has(> input.visually-hidden:focus
 .person-cell, .question-cell { display: flex; align-items: center; gap: 11px; } .question-cell { min-width: 260px; max-width: 460px; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; } .question-cell img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; } .table-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; } .pagination { display: flex; align-items: center; gap: 8px; }
 
+.draft-note { margin-top: 5px; color: var(--orange-dark); }
+
 /* Forms */
 input:not([type=checkbox], [type=radio], [type=file]), select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); } .search-form input:not([type=checkbox]) { border: 0; padding: 9px 0; } select { min-height: 42px; } textarea { resize: vertical; } input:focus, select:focus, textarea:focus { border-color: var(--blue); } select:disabled { background: var(--bg); color: var(--muted); }
 input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--blue); }
