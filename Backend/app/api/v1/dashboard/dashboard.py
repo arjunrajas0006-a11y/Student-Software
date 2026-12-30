@@ -1,5 +1,6 @@
-from flask import Blueprint
+from datetime import datetime, time, timedelta, timezone
 
+from flask import Blueprint
 from sqlalchemy import func
 
 from app.extensions import db
@@ -10,6 +11,9 @@ from app.utils.decorators import roles_required
 from app.utils.responses import success
 
 bp = Blueprint("dashboard", __name__)
+
+INDIA = timezone(timedelta(hours=5, minutes=30))
+ACTIVITY_DAYS = 14
 
 
 def _class_overview():
@@ -30,6 +34,19 @@ def _class_overview():
     return rows
 
 
+def _activity(now):
+    """Tests submitted on each of the last days, counted by the date in India."""
+    today = now.astimezone(INDIA).date()
+    first = today - timedelta(days=ACTIVITY_DAYS - 1)
+    totals = {first + timedelta(days=number): 0 for number in range(ACTIVITY_DAYS)}
+    since = datetime.combine(first, time.min, INDIA).astimezone(timezone.utc)
+    for (submitted_at,) in db.session.query(Attempt.submitted_at).filter(Attempt.status == "submitted", Attempt.submitted_at >= since):
+        day = submitted_at.astimezone(INDIA).date()
+        if day in totals:
+            totals[day] += 1
+    return [{"date": day.isoformat(), "submitted": count} for day, count in totals.items()]
+
+
 @bp.get("")
 @roles_required(*STAFF)
 def dashboard():
@@ -42,6 +59,7 @@ def dashboard():
             "classes": SchoolClass.query.count(), "students": Student.query.count(),
             "questions": Question.query.count(), "tests": Test.query.count(),
             "drafts": Test.query.filter_by(status="draft").count(), "submitted": submitted.count(),
+            "passed": submitted.filter(Attempt.passed.is_(True)).count(),
             "teachers": User.query.join(User.roles).filter(Role.name == "teacher").count(),
             "writing_now": Attempt.query.filter_by(status="in_progress").count(),
         },
@@ -52,5 +70,6 @@ def dashboard():
         "draft_tests": [test.to_dict() for test in Test.query.filter_by(status="draft")
                         .order_by(Test.updated_at.desc()).limit(6)],
         "classes": _class_overview(),
+        "activity": _activity(now),
         "recent_results": [item.to_dict() for item in submitted.order_by(Attempt.submitted_at.desc()).limit(6)],
     })

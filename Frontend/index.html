@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#0b1b33" />
     <meta name="description" content="Online tests for schools: upload questions, create tests and see results." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Before the first paint, so a dark page never flashes white.
+      try { document.documentElement.dataset.theme = localStorage.getItem('student-software-theme') === 'dark' ? 'dark' : 'light'; } catch { /* Light. */ }
+    </script>
     <title>Student Software</title>
   </head>
   <body>

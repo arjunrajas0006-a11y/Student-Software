@@ -24,7 +24,7 @@ export default function ProfilePage() {
   };
   const field = (name, label, autoComplete) => <div className="field"><label htmlFor={name}>{label}</label><input id={name} type="password" required minLength={name === 'current_password' ? 1 : 8} autoComplete={autoComplete} value={form[name]} onChange={(event) => setForm({ ...form, [name]: event.target.value })} /></div>;
   return <div className="page-stack">
-    <PageHeader eyebrow="Account" title="My profile" />
+    <PageHeader title="My profile" />
     <div className="two-columns">
       <section className="card profile-card"><Avatar name={user.name} photo={user.photo} /><h2>{user.name}</h2><dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
       <form className="card form" onSubmit={submit}><h2>Change password</h2><Alert>{error}</Alert>{field('current_password', 'Current password', 'current-password')}{field('new_password', 'New password (8 or more characters)', 'new-password')}{field('repeat', 'New password again', 'new-password')}<div className="form-actions"><button className="button primary" disabled={busy}>Change password</button></div></form>

@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, getErrorMessage, unwrap } from '../api/client.js';
+import { useConfirm } from '../components/Confirm.jsx';
 import LinkedSelect, { changeLinked } from '../components/LinkedSelect.jsx';
-import Spinner from '../components/Spinner.jsx';
+import PageSkeleton, { TableSkeleton } from '../components/Skeleton.jsx';
 import { Alert, Empty, PageHeader, Pagination, Pill } from '../components/ui.jsx';
 import { resources } from '../config/resources.js';
 import { formatNumber, plural, toLocalInput } from '../utils/format.js';
@@ -20,12 +21,13 @@ export default function TestEditorPage() {
   const questions = useFetch(isNew ? null : `/manage/tests/${testId}/questions`);
   const error = options.error || test.error || questions.error;
   if (error) return <Alert>{error}</Alert>;
-  if (!options.data || (!isNew && (!test.data || !questions.data))) return <Spinner />;
+  if (!options.data || (!isNew && (!test.data || !questions.data))) return <PageSkeleton />;
   return <Editor key={testId} test={test.data} chosen={questions.data || []} options={options.data} />;
 }
 
 function Editor({ test, chosen, options }) {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const [values, setValues] = useState(() => (test ? { ...test, start_at: toLocalInput(test.start_at), end_at: toLocalInput(test.end_at), instructions: test.instructions || '' } : {
     name: '', class_id: '', subject_id: '', duration_minutes: 30, pass_mark: '', start_at: toLocalInput(Date.now()), end_at: toLocalInput(Date.now() + 7 * 864e5),
     instructions: RULES, show_correct_answers: false, max_attempts: 1,
@@ -41,8 +43,8 @@ function Editor({ test, chosen, options }) {
   const closed = test?.status === 'closed';
 
   const set = (name, value) => setValues((current) => ({ ...current, [name]: value }));
-  const setLinked = (name, value) => {
-    if (picked.length && !window.confirm('Changing this removes the picked questions. Continue?')) return;
+  const setLinked = async (name, value) => {
+    if (picked.length && !await confirm({ title: 'Remove the picked questions?', text: 'The picked questions belong to the current class and subject. Changing it removes them from this test.', action: 'Change and remove' })) return;
     setPicked([]); setPage(1); setFilters({ search: '', chapter_id: '', type: '' });
     setValues((current) => changeLinked(current, name, value));
   };
@@ -53,7 +55,7 @@ function Editor({ test, chosen, options }) {
   const save = async (event) => {
     event.preventDefault();
     const publish = event.nativeEvent.submitter?.value === 'publish';
-    if (publish && !window.confirm(`Publish “${values.name}”? Students of the class will see it.`)) return;
+    if (publish && !await confirm({ title: 'Publish this test?', text: `Students of the class will see “${values.name}”.`, action: 'Publish' })) return;
     // Send an unchanged time exactly as it was; the input has no seconds.
     const moment = (key) => (test && values[key] === toLocalInput(test[key]) ? test[key] : new Date(values[key]).toISOString());
     const body = { ...values, start_at: moment('start_at'), end_at: moment('end_at'), question_ids: picked.map((question) => question.id) };
@@ -94,7 +96,7 @@ function Editor({ test, chosen, options }) {
         {values.subject_id ? <>
           <PickerFilters key={values.subject_id} subjectId={values.subject_id} options={options} filters={filters} onChange={(next) => { setFilters({ search: next.search, chapter_id: next.chapter_id, type: next.type }); setPage(1); }} />
           <Alert>{bank.error}</Alert>
-          {!bank.data ? bank.loading && <Spinner /> : bank.data.length ? <ul className="question-list">{bank.data.map((question) => <li key={question.id}><label><input type="checkbox" checked={pickedIds.has(question.id)} onChange={(event) => (event.target.checked ? add([question]) : remove(question.id))} /><span>{question.question}<small>{question.type_label} · {question.chapter_name} · {plural(question.marks, 'mark')}</small></span></label></li>)}</ul> : <Empty title="No questions found">Add questions for this subject first.</Empty>}
+          {!bank.data ? bank.loading && <TableSkeleton /> : bank.data.length ? <ul className="question-list">{bank.data.map((question) => <li key={question.id}><label><input type="checkbox" checked={pickedIds.has(question.id)} onChange={(event) => (event.target.checked ? add([question]) : remove(question.id))} /><span>{question.question}<small>{question.type_label} · {question.chapter_name} · {plural(question.marks, 'mark')}</small></span></label></li>)}</ul> : <Empty title="No questions found">Add questions for this subject first.</Empty>}
           <Pagination meta={bank.meta} onPage={setPage} loading={bank.loading} />
         </> : <Empty title="Choose a class and subject">Its questions will be listed here.</Empty>}
       </section>

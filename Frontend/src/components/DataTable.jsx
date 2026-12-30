@@ -15,10 +15,10 @@ function Cell({ row, name, kind }) {
 }
 
 export default function DataTable({ rows, columns, onEdit, onDelete }) {
-  return <div className="table-scroll"><table className="data-table">
+  return <div className="table-scroll"><table className="data-table stack-table">
     <thead><tr>{columns.map(([name, label]) => <th key={name}>{label}</th>)}<th className="align-right">Actions</th></tr></thead>
     <tbody>{rows.map((row) => <tr key={row.id}>
-      {columns.map(([name, , kind]) => <td key={name}><Cell row={row} name={name} kind={kind} /></td>)}
+      {columns.map(([name, label, kind]) => <td key={name} data-label={label}><Cell row={row} name={name} kind={kind} /></td>)}
       <td><div className="row-actions"><button className="icon-button" onClick={() => onEdit(row)} aria-label="Edit" title="Edit"><Edit3 size={16} /></button><button className="icon-button danger" onClick={() => onDelete(row)} aria-label="Delete" title="Delete"><Trash2 size={16} /></button></div></td>
     </tr>)}</tbody>
   </table></div>;

@@ -198,6 +198,9 @@ def test_t25_t26_results(ravi, add_test, add_student, login, admin):
     assert dashboard["counts"]["submitted"] == 2 and dashboard["counts"]["teachers"] == 1
     assert [(c["name"], c["students"], c["questions"], c["tests"], c["submitted"], c["average"]) for c in dashboard["classes"]] == [
         ("Class 8", 2, 2, 1, 2, 25.0), ("Class 9", 0, 0, 0, 0, None)]
+    days = [day["submitted"] for day in dashboard["activity"]]
+    assert len(days) == 14 and sum(days) == days[-1] == 2
+    assert dashboard["counts"]["passed"] == sum(row["passed"] for row in dashboard["recent_results"])
 
 
 def test_locked_after_students_start(ravi, add_test, admin):

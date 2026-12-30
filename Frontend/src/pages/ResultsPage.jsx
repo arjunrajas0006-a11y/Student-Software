@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Trophy } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Meter } from '../components/Charts.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import { PassPill } from '../components/ResultView.jsx';
-import Spinner from '../components/Spinner.jsx';
+import { TableSkeleton } from '../components/Skeleton.jsx';
 import { Alert, Empty, PageHeader, Pagination } from '../components/ui.jsx';
 import { resources } from '../config/resources.js';
 import { formatDate, formatNumber } from '../utils/format.js';
@@ -26,8 +27,8 @@ export default function ResultsPage() {
         <select aria-label="Test" value={filters.test_id} onChange={(event) => change({ ...filters, test_id: event.target.value })}><option value="">All tests</option>{(tests || []).map((test) => <option key={test.id} value={test.id}>{test.name} ({test.class_name})</option>)}</select>
       </FilterBar>
       <Alert>{error}</Alert>
-      {!rows ? loading && <Spinner /> : rows.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Student</th><th>Class</th><th>Test</th><th>Marks</th><th>Percentage</th><th>Result</th><th>Submitted</th></tr></thead>
-        <tbody>{rows.map((row) => <tr key={row.id}><td><Link to={`/results/${row.id}`}><strong>{row.student_name}</strong></Link><small className="block muted">Roll no. {row.roll_number}</small></td><td>{row.class_name}</td><td>{row.test_name}{row.attempt_no > 1 && <small className="block muted">Attempt {row.attempt_no}</small>}</td><td>{formatNumber(row.score)} / {formatNumber(row.total_marks)}</td><td>{formatNumber(row.percentage)}%</td><td><PassPill passed={row.passed} /></td><td className="muted">{formatDate(row.submitted_at)}</td></tr>)}</tbody></table></div>
+      {!rows ? loading && <TableSkeleton /> : rows.length ? <div className="table-scroll"><table className="data-table stack-table"><thead><tr><th>Student</th><th>Class</th><th>Test</th><th>Marks</th><th>Percentage</th><th>Result</th><th>Submitted</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.id}><td><Link to={`/results/${row.id}`}><strong>{row.student_name}</strong></Link><small className="block muted">Roll no. {row.roll_number}</small></td><td data-label="Class">{row.class_name}</td><td data-label="Test">{row.test_name}{row.attempt_no > 1 && <small className="block muted">Attempt {row.attempt_no}</small>}</td><td data-label="Marks">{formatNumber(row.score)} / {formatNumber(row.total_marks)}</td><td data-label="Percentage"><Meter value={row.percentage} /></td><td data-label="Result"><PassPill passed={row.passed} /></td><td className="muted" data-label="Submitted">{formatDate(row.submitted_at)}</td></tr>)}</tbody></table></div>
         : <Empty title="No results found">Results appear here when students submit a test.</Empty>}
       <Pagination meta={meta} onPage={setPage} loading={loading} />
     </section>

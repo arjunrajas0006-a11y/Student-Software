@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Clock, HelpCircle, RotateCcw, Star, Target } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getErrorMessage, unwrap } from '../../api/client.js';
-import Spinner from '../../components/Spinner.jsx';
+import PageSkeleton from '../../components/Skeleton.jsx';
 import { Alert, PageHeader, StatCard } from '../../components/ui.jsx';
 import { formatDate, formatNumber } from '../../utils/format.js';
 import { useFetch } from '../../utils/useFetch.js';
@@ -14,7 +14,7 @@ export default function StudentTestPage() {
   const [startError, setStartError] = useState('');
   const [busy, setBusy] = useState(false);
   if (error) return <div className="page-stack"><Alert>{error}</Alert><Link className="button secondary" to="/student">My tests</Link></div>;
-  if (!test) return <Spinner />;
+  if (!test) return <PageSkeleton />;
   const start = async () => {
     setBusy(true); setStartError('');
     try { navigate(`/student/attempt/${unwrap(await api.post(`/student/tests/${test.id}/start`)).attempt_id}`); }

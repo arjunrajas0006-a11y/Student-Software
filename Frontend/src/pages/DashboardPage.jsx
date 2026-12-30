@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, HelpCircle, PencilLine, Plus, Radio, Trophy, UserCog,
 } from 'lucide-react';
-import Spinner from '../components/Spinner.jsx';
+import { ActivityChart, Meter, PassSplit } from '../components/Charts.jsx';
+import PageSkeleton from '../components/Skeleton.jsx';
 import { PassPill } from '../components/ResultView.jsx';
 import { Alert, Empty, Pill, StatCard } from '../components/ui.jsx';
 import { roleOf } from '../config/navigation.js';
@@ -10,6 +11,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { formatDate, formatNumber, plural } from '../utils/format.js';
 import { useFetch } from '../utils/useFetch.js';
 
+const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'; };
 const classes = (count) => `${count} ${count === 1 ? 'class' : 'classes'}`;
 
@@ -31,7 +33,7 @@ const ACTIONS = {
 function Hero({ user, role, data }) {
   const { open_tests: open, counts } = data;
   const status = [open.length ? `${plural(open.length, 'test')} open now` : 'No test is open now', counts.writing_now && `${plural(counts.writing_now, 'student')} answering`, counts.drafts && `${plural(counts.drafts, 'draft')} to publish`].filter(Boolean).join(' · ');
-  return <section className="hero-banner"><div><span className="eyebrow">{role === 'admin' ? 'School overview' : 'Your teaching desk'}</span><h1>{greeting()}, {user.name}</h1><p>{status}</p></div>
+  return <section className="hero-banner"><div><span className="hero-date">{today.format(new Date())}</span><h1>{greeting()}, {user.name}</h1><p>{open.length > 0 && <i className="live-dot" />}{status}</p></div>
     <div className="page-actions">{role === 'admin'
       ? <><Link className="button on-dark" to="/manage/students"><GraduationCap size={17} /> Manage students</Link><Link className="button primary" to="/tests/new"><Plus size={17} /> Create test</Link></>
       : <><Link className="button on-dark" to="/questions/upload"><FileSpreadsheet size={17} /> Upload questions</Link><Link className="button primary" to="/tests/new"><Plus size={17} /> Create test</Link></>}</div></section>;
@@ -55,7 +57,7 @@ function Tests({ data }) {
 function ClassOverview({ rows }) {
   return <Card title="Classes" link="/manage/classes" linkText="Manage classes">{rows.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Class</th><th className="align-right">Students</th><th className="align-right">Questions</th><th className="align-right">Tests</th><th className="align-right">Submitted</th><th>Average result</th></tr></thead>
     <tbody>{rows.map((row) => <tr key={row.id}><td><strong>{row.name}</strong></td>{['students', 'questions', 'tests', 'submitted'].map((key) => <td key={key} className="number">{formatNumber(row[key])}</td>)}
-      <td>{row.average === null ? <span className="muted">No results yet</span> : <span className="meter-cell"><span className="meter" aria-hidden="true"><i style={{ width: `${row.average}%` }} /></span>{row.average}%</span>}</td></tr>)}</tbody></table></div>
+      <td>{row.average === null ? <span className="muted">No results yet</span> : <Meter value={row.average} />}</td></tr>)}</tbody></table></div>
     : <Empty title="No classes yet"><Link to="/manage/classes">Add the first class</Link></Empty>}</Card>;
 }
 
@@ -73,21 +75,25 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { data, error } = useFetch('/dashboard');
   if (error) return <Alert>{error}</Alert>;
-  if (!data) return <Spinner />;
+  if (!data) return <PageSkeleton />;
   const { counts } = data;
   const role = roleOf(user);
   const students = <StatCard icon={GraduationCap} label="Students" value={formatNumber(counts.students)} note={`in ${classes(counts.classes)}`} to="/manage/students" />;
   const questions = <StatCard icon={HelpCircle} label="Questions" value={formatNumber(counts.questions)} note="in the question bank" to="/manage/questions" />;
   const submitted = <StatCard icon={Trophy} label="Results" value={formatNumber(counts.submitted)} note="tests submitted" to="/results" />;
+  // Missing while the server is still on an older version.
+  const charts = data.activity && counts.submitted > 0 && <div className="main-side"><ActivityChart days={data.activity} /><PassSplit passed={counts.passed} failed={counts.submitted - counts.passed} /></div>;
   return <div className="page-stack">
     <Hero user={user} role={role} data={data} />
     {counts.classes === 0 && <section className="card start-card"><h2>Start here</h2><p>Add a <Link to="/manage/classes">class</Link>, then its <Link to="/manage/subjects">subjects</Link>, <Link to="/manage/chapters">chapters</Link> and <Link to="/manage/students">students</Link>. After that you can upload questions.</p></section>}
     {role === 'admin' ? <>
       <div className="stat-grid">{students}<StatCard icon={UserCog} label="Teachers" value={formatNumber(counts.teachers)} note="with a login" to="/manage/teachers" />{questions}{submitted}</div>
+      {charts}
       <div className="main-side">{data.classes && <ClassOverview rows={data.classes} />}<Actions role={role} /></div>
       <div className="two-columns"><Tests data={data} /><Results rows={data.recent_results} /></div>
     </> : <>
       <div className="stat-grid"><StatCard icon={Radio} label="Open tests" value={formatNumber(data.open_tests.length)} note={`${counts.writing_now} answering now`} to="/tests" /><StatCard icon={PencilLine} label="Drafts" value={formatNumber(counts.drafts)} note="waiting to be published" to="/tests" />{questions}{submitted}</div>
+      {charts}
       <div className="main-side"><Tests data={data} /><Actions role={role} /></div>
       <Results rows={data.recent_results} />
     </>}
