@@ -1,0 +1,175 @@
+STUDENT SOFTWARE - DETAILS AND TEST CHECKLIST
+Date: 30-12-2026
+Status: Planned, not built yet
+
+============================================================
+1. OVERVIEW
+============================================================
+
+Staff upload questions. Students log in, answer the
+questions and get their results.
+
+Users
+  Admin / Teacher : adds students, uploads questions,
+                    creates tests, marks written answers,
+                    sees reports
+  Student         : logs in, answers tests, sees marks
+
+Planned for one school. The admin creates student logins.
+
+[V2] means the item comes in the second version.
+Everything else is in the first version.
+
+============================================================
+2. DETAILS FOR EACH STEP
+============================================================
+
+STEP 1 - SET UP (Admin)
+  Screens : Class, Subject, Chapter, Students
+  Student : name, roll number, class, mobile, email, photo,
+            username, password
+
+STEP 2 - UPLOAD QUESTIONS (Admin)
+  Add one  : class, subject, chapter, type, question, image,
+             options, correct answer, marks
+  Add many : download the sample Excel file, fill, upload
+  Check    : rows with mistakes are listed with the reason.
+             Only correct rows are saved.
+  Types    : Multiple choice
+             True or false
+             Fill in the blank
+             Written answer [V2]
+
+  Excel columns, in this order:
+     1. Class
+     2. Subject
+     3. Chapter
+     4. Question
+     5. Type
+     6. Option A
+     7. Option B
+     8. Option C
+     9. Option D
+    10. Correct Answer
+    11. Marks
+  Fill Options A to D only for multiple choice.
+
+STEP 3 - CREATE A TEST (Admin)
+  Fields    : test name, class, subject, duration, pass mark,
+              start date, end date
+  Questions : picked from the uploaded questions
+  Status    : Draft -> Published -> Closed
+  Students see a test only after it is published.
+
+STEP 4 - ANSWER (Student)
+  Dashboard   : upcoming, open and completed tests
+  Before test : number of questions, time, marks, rules,
+                Start Test button
+  Test screen : one question at a time, timer, Previous and
+                Next buttons, question numbers
+  Saving      : every answer is saved automatically
+
+STEP 5 - SUBMIT (Student)
+  Shows answered and unanswered questions, then confirms.
+  The test submits itself when time runs out.
+  Answers cannot be changed after submitting.
+
+STEP 6 - MARK
+  Software : multiple choice, true or false, fill in the blank
+  Teacher  : written answers [V2]
+
+STEP 7 - RESULTS
+  Student : marks, percentage, pass or fail, and correct
+            answers if the admin allows it
+  Admin   : results by student, test and class
+            Detailed reports and Excel download [V2]
+
+============================================================
+3. RULES
+============================================================
+
+  - One attempt per test, unless the admin allows more.
+  - The server controls the timer. Refreshing the page gives
+    no extra time.
+  - Correct answers are never sent to the student's browser
+    during a test.
+  - Students see only their own tests and results.
+
+============================================================
+4. TEST CHECKLIST (use after the software is built)
+============================================================
+
+Type X in [ ] if it works. If not, write it in section 5.
+
+LOGIN
+  [ ] T01 Admin logs in               -> admin dashboard opens
+  [ ] T02 Student logs in             -> student dashboard opens
+  [ ] T03 Wrong password              -> error, no login
+  [ ] T04 Student opens an admin page -> access is blocked
+
+SET UP
+  [ ] T05 Add class, subject, chapter -> shown in the lists
+  [ ] T06 Add a student               -> student can log in
+  [ ] T07 Use the same username twice -> error is shown
+
+QUESTIONS
+  [ ] T08 Add one question of each type -> all are saved
+  [ ] T09 Upload a correct Excel file   -> all rows are saved
+  [ ] T10 Upload with one wrong row     -> row number and reason
+                                           shown, others saved
+  [ ] T11 Upload a file that is not Excel -> error is shown
+
+TESTS
+  [ ] T12 Save a test as Draft     -> student cannot see it
+  [ ] T13 Publish the test         -> its class can see it
+  [ ] T14 Log in from another class -> test is not shown
+  [ ] T15 Open before the start date -> cannot be started
+  [ ] T16 Open after the end date    -> cannot be started
+
+ANSWERING
+  [ ] T17 Answer, then refresh the page -> answers are kept,
+                                           timer continues
+  [ ] T18 Log out and log in again      -> test continues
+  [ ] T19 Submit with unanswered questions -> warning is shown
+  [ ] T20 Let the time run out          -> submits by itself
+  [ ] T21 Open the test again after submitting -> blocked
+
+RESULTS
+  [ ] T22 20 questions of 1 mark, pass mark 8, 15 correct
+          -> 15 / 20, 75%, Pass
+  [ ] T23 Same test, 7 correct -> 7 / 20, 35%, Fail
+  [ ] T24 Correct answers turned off -> student cannot see them
+  [ ] T25 Student sees only their own result
+  [ ] T26 Admin sees the results of all students
+
+============================================================
+5. PROBLEMS FOUND
+============================================================
+
+Test No :
+Problem :
+Fixed   : Yes / No
+
+Test No :
+Problem :
+Fixed   : Yes / No
+
+Test No :
+Problem :
+Fixed   : Yes / No
+
+============================================================
+6. DECISIONS (write your answer)
+============================================================
+
+1. One school or several?                    Answer:
+2. Who creates student logins, the admin
+   or the students themselves?               Answer:
+3. Can students see the correct answers
+   after a test?                             Answer:
+
+============================================================
+7. MY NOTES AND CHANGES
+============================================================
+
+
