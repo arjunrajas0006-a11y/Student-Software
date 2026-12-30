@@ -9,8 +9,9 @@ from app.api import api_bp
 def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
-    if not app.config["SECRET_KEY"] or not app.config["JWT_SECRET_KEY"]:
-        raise RuntimeError("Set SECRET_KEY and JWT_SECRET_KEY in Backend/.env (see .env.example).")
+    missing = [name for name in ("SECRET_KEY", "JWT_SECRET_KEY") if not app.config[name]]
+    if missing:
+        raise RuntimeError(f"{' and '.join(missing)} is missing. Set it in Backend/.env, or in Vercel under Settings > Environment Variables, then redeploy.")
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
@@ -33,6 +34,7 @@ def create_app(config_object=Config):
                      jwt.expired_token_loader, jwt.revoked_token_loader):
         register(session_error)
 
+    @app.get("/")
     @app.get("/api/v1/health")
     def health():
         return jsonify({"success": True, "service": "student-software-api"})

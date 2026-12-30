@@ -3,6 +3,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Load Backend/.env before resolving environment-backed settings.
@@ -14,15 +16,19 @@ ON_VERCEL = bool(os.getenv("VERCEL"))
 
 def _database_url():
     """Accept the address exactly as Neon shows it, and use the installed driver."""
-    url = (os.getenv("DATABASE_URL") or "").strip()
+    url = (os.getenv("DATABASE_URL") or "").strip().strip("\"'")
     if not url:
         if ON_VERCEL:
-            raise RuntimeError("Set DATABASE_URL in the Vercel project settings.")
+            raise RuntimeError("DATABASE_URL is missing. Add it in Vercel under Settings > Environment Variables, then redeploy.")
         INSTANCE_DIR.mkdir(exist_ok=True)
         return f"sqlite:///{(INSTANCE_DIR / 'student_software.db').as_posix()}"
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
-            return "postgresql+psycopg://" + url[len(prefix):]
+            url = "postgresql+psycopg://" + url[len(prefix):]
+    try:
+        make_url(url)
+    except ArgumentError:
+        raise RuntimeError("DATABASE_URL is not a valid database address. Paste only the address, starting with postgresql://") from None
     return url
 
 
