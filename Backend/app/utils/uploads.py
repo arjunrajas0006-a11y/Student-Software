@@ -30,6 +30,10 @@ def _cloudinary_account():
     return None
 
 
+def is_cloudinary_configured():
+    return _cloudinary_account() is not None
+
+
 def save_image(file_storage, subfolder):
     """Return a full Cloudinary address, or a path served by /uploads."""
     if not file_storage or not file_storage.filename:

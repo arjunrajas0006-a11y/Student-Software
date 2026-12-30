@@ -1,6 +1,7 @@
 import re
 
-EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+from email_validator import EmailNotValidError, validate_email
+
 USERNAME = re.compile(r"[a-z0-9._@-]{3,80}")
 MIN_PASSWORD = 8
 
@@ -30,10 +31,17 @@ def password(value):
 
 
 def email(data):
+    """The address in its standard form, or None when it is blank.
+
+    Checks how the address is written, not whether the mailbox exists.
+    """
     value = text(data, "email", "Email", 255)
-    if value and not EMAIL.fullmatch(value):
-        raise ValueError("Enter a valid email address")
-    return value
+    if not value:
+        return None
+    try:
+        return validate_email(value, check_deliverability=False).normalized
+    except EmailNotValidError:
+        raise ValueError(f"“{value}” is not a valid email address. Example: name@gmail.com") from None
 
 
 def boolean(value, label):

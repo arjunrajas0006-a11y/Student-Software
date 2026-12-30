@@ -2,6 +2,7 @@
 from datetime import datetime
 from io import BytesIO
 
+import cloudinary.uploader
 from flask_jwt_extended import decode_token
 from openpyxl import Workbook, load_workbook
 from sqlalchemy import event, insert
@@ -180,3 +181,41 @@ def test_image_upload(admin, client):
     assert client.get(f"/uploads/{path}").status_code == 200
     admin.call("POST", "/uploads", 400, data={"folder": "questions", "file": (BytesIO(b"<script>"), "a.png")})
     admin.call("POST", "/uploads", 400, data={"folder": "../x", "file": (BytesIO(png), "a.png")})
+
+
+def test_email_validation(add_student, admin):
+    for number, bad in enumerate(("ravi", "ravi@", "@gmail.com", "ravi@gmail", "a@b..com", "ravi kumar@gmail.com", "a@@b.com", ".a@gmail.com")):
+        assert "not a valid email" in add_student(f"bad{number}", status=400, email=bad)["message"], bad
+    assert add_student("ravi", email="  Ravi.K+school@GMAIL.com ")["data"]["email"] == "Ravi.K+school@gmail.com"
+    assert add_student("meena", email="")["data"]["email"] is None
+    body = {"name": "T", "username": "new.t", "password": "password123", "email": "wrong@"}
+    admin.post("/manage/teachers", body, 400)
+
+
+def test_cloud_image_upload(admin, app, monkeypatch):
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+    calls = []
+
+    def fake_upload(stream, **options):
+        calls.append(options)
+        assert stream.read() == png  # the whole file, from its beginning
+        return {"secure_url": "https://res.cloudinary.com/demo/a.png"}
+
+    def send(status, content=png):
+        return admin.call("POST", "/uploads", status, data={"folder": "students", "file": (BytesIO(content), "a.png")})
+
+    monkeypatch.setattr(cloudinary.uploader, "upload", fake_upload)
+    monkeypatch.setitem(app.config, "CLOUDINARY_CLOUD_NAME", "demo")
+    assert "not set up" in send(400)["message"]  # only one of the three settings
+    monkeypatch.setitem(app.config, "CLOUDINARY_API_KEY", "key")
+    monkeypatch.setitem(app.config, "CLOUDINARY_API_SECRET", "secret")
+    assert send(201)["data"]["file_path"] == "https://res.cloudinary.com/demo/a.png"
+    assert calls[0]["folder"] == "student_software/students"
+    send(400, b"not an image")
+    assert len(calls) == 1
+
+    def fail(*_, **__):
+        raise cloudinary.exceptions.Error("secret detail")
+
+    monkeypatch.setattr(cloudinary.uploader, "upload", fail)
+    assert send(400)["message"] == "The image could not be stored. Please try again."
